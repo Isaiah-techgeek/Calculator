@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: background 0.5s ease;
+        }
+
+        .calculator-container {
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+        }
+
+        .calculator {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            padding: 25px;
+            color: white;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .theme-switcher {
+            display: flex;
+            gap: 10px;
+        }
+
+        .theme-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .theme-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .theme-btn.active {
+            border-color: white;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .theme-1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .theme-2 {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .theme-3 {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .theme-4 {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .display {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: right;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+        }
+
+        .previous-operand {
+            font-size: 1rem;
+            opacity: 0.7;
+            min-height: 1.2rem;
+            margin-bottom: 5px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .current-operand {
+            font-size: 2.5rem;
+            font-weight: 500;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .button {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            height: 70px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .button:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        .button.span-two {
+            grid-column: span 2;
+        }
+
+        .button.operator {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .button.equals {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .button.clear {
+            background: rgba(255, 100, 100, 0.3);
+        }
+
+        .button.delete {
+            background: rgba(255, 200, 100, 0.3);
+        }
+
+        @media (max-width: 480px) {
+            .calculator-container {
+                padding: 10px;
+            }
+            
+            .calculator {
+                padding: 15px;
+            }
+            
+            .button {
+                height: 60px;
+                font-size: 1.3rem;
+            }
+            
+            .current-operand {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <div class="calculator">
+            <div class="header">
+                <div class="title">Calculator</div>
+                <div class="theme-switcher">
+                    <div class="theme-btn theme-1 active" data-theme="1"></div>
+                    <div class="theme-btn theme-2" data-theme="2"></div>
+                    <div class="theme-btn theme-3" data-theme="3"></div>
+                    <div class="theme-btn theme-4" data-theme="4"></div>
+                </div>
+            </div>
+            <div class="display">
+                <div class="previous-operand"></div>
+                <div class="current-operand">0</div>
+            </div>
+            <div class="buttons-grid">
+                <button class="button clear">AC</button>
+                <button class="button delete">DEL</button>
+                <button class="button operator">÷</button>
+                <button class="button operator">×</button>
+                <button class="button">7</button>
+                <button class="button">8</button>
+                <button class="button">9</button>
+                <button class="button operator">-</button>
+                <button class="button">4</button>
+                <button class="button">5</button>
+                <button class="button">6</button>
+                <button class="button operator">+</button>
+                <button class="button">1</button>
+                <button class="button">2</button>
+                <button class="button">3</button>
+                <button class="button equals span-two">=</button>
+                <button class="button span-two">0</button>
+                <button class="button">.</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Calculator functionality
+        class Calculator {
+            constructor(previousOperandElement, currentOperandElement) {
+                this.previousOperandElement = previousOperandElement;
+                this.currentOperandElement = currentOperandElement;
+                this.clear();
+            }
+
+            clear() {
+                this.currentOperand = '0';
+                this.previousOperand = '';
+                this.operation = undefined;
+                this.updateDisplay();
+            }
+
+            delete() {
+                if (this.currentOperand === '0') return;
+                this.currentOperand = this.currentOperand.toString().slice(0, -1);
+                if (this.currentOperand === '') {
+                    this.currentOperand = '0';
+                }
+                this.updateDisplay();
+            }
+
+            appendNumber(number) {
+                if (number === '.' && this.currentOperand.includes('.')) return;
+                if (this.currentOperand === '0' && number !== '.') {
+                    this.currentOperand = number.toString();
+                } else {
+                    this.currentOperand = this.currentOperand.toString() + number.toString();
+                }
+                this.updateDisplay();
+            }
+
+            chooseOperation(operation) {
+                if (this.currentOperand === '') return;
+                if (this.previousOperand !== '') {
+                    this.compute();
+                }
+                this.operation = operation;
+                this.previousOperand = this.currentOperand;
+                this.currentOperand = '0';
+                this.updateDisplay();
+            }
+
+            compute() {
+                let computation;
+                const prev = parseFloat(this.previousOperand);
+                const current = parseFloat(this.currentOperand);
+                if (isNaN(prev) || isNaN(current)) return;
+                
+                switch (this.operation) {
+                    case '+':
+                        computation = prev + current;
+                        break;
+                    case '-':
+                        computation = prev - current;
+                        break;
+                    case '×':
+                        computation = prev * current;
+                        break;
+                    case '÷':
+                        if (current === 0) {
+                            alert("Cannot divide by zero!");
+                            return;
+                        }
+                        computation = prev / current;
+                        break;
+                    default:
+                        return;
+                }
+                
+                this.currentOperand = computation.toString();
+                this.operation = undefined;
+                this.previousOperand = '';
+                this.updateDisplay();
+            }
+
+            updateDisplay() {
+                this.currentOperandElement.innerText = this.currentOperand;
+                if (this.operation != null) {
+                    this.previousOperandElement.innerText = 
+                        `${this.previousOperand} ${this.operation}`;
+                } else {
+                    this.previousOperandElement.innerText = this.previousOperand;
+                }
+            }
+        }
+
+        // Theme switching functionality
+        class ThemeSwitcher {
+            constructor() {
+                this.themeButtons = document.querySelectorAll('.theme-btn');
+                this.body = document.body;
+                this.init();
+            }
+
+            init() {
+                this.themeButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        this.switchTheme(button.dataset.theme);
+                        this.setActiveButton(button);
+                    });
+                });
+            }
+
+            switchTheme(theme) {
+                const themes = {
+                    '1': 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                    '2': 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+                    '3': 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+                    '4': 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)'
+                };
+                
+                this.body.style.background = themes[theme];
+            }
+
+            setActiveButton(activeButton) {
+                this.themeButtons.forEach(button => {
+                    button.classList.remove('active');
+                });
+                activeButton.classList.add('active');
+            }
+        }
+
+        // Initialize the calculator and theme switcher
+        document.addEventListener('DOMContentLoaded', () => {
+            const previousOperandElement = document.querySelector('.previous-operand');
+            const currentOperandElement = document.querySelector('.current-operand');
+            const calculator = new Calculator(previousOperandElement, currentOperandElement);
+            
+            const numberButtons = document.querySelectorAll('.button:not(.operator):not(.equals):not(.clear):not(.delete)');
+            const operatorButtons = document.querySelectorAll('.button.operator');
+            const equalsButton = document.querySelector('.button.equals');
+            const clearButton = document.querySelector('.button.clear');
+            const deleteButton = document.querySelector('.button.delete');
+            
+            numberButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    calculator.appendNumber(button.innerText);
+                });
+            });
+            
+            operatorButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    calculator.chooseOperation(button.innerText);
+                });
+            });
+            
+            equalsButton.addEventListener('click', () => {
+                calculator.compute();
+            });
+            
+            clearButton.addEventListener('click', () => {
+                calculator.clear();
+            });
+            
+            deleteButton.addEventListener('click', () => {
+                calculator.delete();
+            });
+            
+            // Initialize theme switcher
+            new ThemeSwitcher();
+        });
+    </script>
+</body>
+</html>
